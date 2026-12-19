@@ -78,6 +78,7 @@ window.generateBarcodePreview = function(isInit = false) {
 
     if (display) display.innerText = sku;
     if (graphic) {
+        graphic.innerHTML = '';
         if (bType === 'QR Code') {
             graphic.innerHTML = `<canvas id="qrcodeCanvas" style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);"></canvas>`;
             try {
@@ -133,7 +134,33 @@ window.printBarcodeLabels = function() {
         let val = parseInt(countEl.innerText.replace(',', '')) || 850;
         countEl.innerText = (val + parseInt(qty)).toLocaleString();
     }
-    if (window.showToast) window.showToast(`Sent ${qty} label job(s) to Zebra ZD420 Printer`, 'success');
+    
+    const graphic = document.getElementById('barcodePreviewGraphic');
+    if (!graphic || graphic.innerHTML.includes('bx-barcode')) {
+        alert("Please generate a barcode first.");
+        return;
+    }
+    
+    // Create print window
+    const printWin = window.open('', '_blank');
+    printWin.document.write(`
+        <html>
+            <head>
+                <title>Print Barcodes</title>
+                <style>
+                    body { font-family: monospace; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; }
+                    .label { border: 1px dashed #ccc; padding: 10px; text-align: center; width: 160px; }
+                </style>
+            </head>
+            <body>
+                ${Array(parseInt(qty)).fill(`<div class="label">${graphic.innerHTML}<br>${document.getElementById('barcodeSkuDisplay').innerText}</div>`).join('')}
+                <script>window.onload = function() { window.print(); window.close(); }<\/script>
+            </body>
+        </html>
+    `);
+    printWin.document.close();
+    
+    if (window.showToast) window.showToast(`Sent ${qty} label job(s) to Printer`, 'success');
 };
 
 window.showScanHistory = function() {
