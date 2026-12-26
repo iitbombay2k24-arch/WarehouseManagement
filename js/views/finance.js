@@ -92,6 +92,10 @@ window.renderFinance = function() {
 window.initFinance = function() {
     console.log("Finance initialized");
     const ctx = document.getElementById('financeChart');
+    if (ctx && typeof Chart === 'undefined') {
+        ctx.replaceWith('Chart unavailable offline. Open Business Reports for posted figures.');
+        return;
+    }
     if (ctx) {
         if (window._financeChart) window._financeChart.destroy();
         window._financeChart = new Chart(ctx, {

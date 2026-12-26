@@ -1,0 +1,52 @@
+def is_running(port):
+    client = http.client.HTTPConnection('127.0.0.1', port, timeout=1)
+    try:
+        client.request('GET', '/api/health')
+        response = client.getresponse()
+        return response.status == 200 and response.read(32) == b'Namkeen WMS'
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        client.close()
+
+
+class WMSServer(http.server.ThreadingHTTPServer):
+    # Windows permits two listeners on the same port with SO_REUSEADDR.
+    allow_reuse_address = os.name != 'nt'
+
+
+def main(open_browser=False):
+    os.chdir(ROOT)
+    for port in range(PORT, min(PORT + 10, 65536)):
+        url = f'http://localhost:{port}/index.html#dashboard'
+        try:
+            server = WMSServer(('127.0.0.1', port), APIServer)
+        except OSError as exc:
+            if exc.errno != errno.EADDRINUSE and getattr(exc, 'winerror', None) not in (10013, 10048):
+                raise
+            if not is_running(port):
+                continue
+            print(f'WMS is already running at {url}', flush=True)
+            if open_browser:
+                webbrowser.open(url)
+            return
+        with server:
+            if not DB_FILE.is_file():
+                raise FileNotFoundError(DB_FILE)
+            with closing(sqlite3.connect(DB_FILE)) as db:
+                db.execute('SELECT count(*) FROM sqlite_master').fetchone()
+            print(f'Namkeen WMS ready at {url}', flush=True)
+            print('Keep this window open. Press Ctrl+C to stop WMS.', flush=True)
+            if open_browser:
+                webbrowser.open(url)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+        return
+    raise SystemExit('No available WMS port. Set PORT to a free local port.')
+
+
+if __name__ == '__main__':
+    main('--open' in sys.argv)
+

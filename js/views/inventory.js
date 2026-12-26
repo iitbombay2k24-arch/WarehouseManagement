@@ -19,18 +19,18 @@ window.renderInventory = function() {
             </div>
 
             <!-- Tabs -->
-            <div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
-                <button class="btn btn-primary" style="border-radius: 20px;">Live Stock & Locations</button>
-                <button class="btn btn-outline" style="border-radius: 20px; border: none;">Cycle Counting 🔴</button>
+            <div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; overflow-x: auto;">
+                <button class="btn btn-primary" style="border-radius: 20px; white-space: nowrap;">Live Stock & Locations</button>
+                <button class="btn btn-outline" style="border-radius: 20px; border: none; white-space: nowrap;">Cycle Counting 🔴</button>
             </div>
 
             <!-- Cycle Counting Section -->
             <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--primary-color);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
                     <h2 class="section-title" style="margin: 0;">Scheduled Cycle Counts (Drone & Manual)</h2>
-                    <button class="btn btn-primary" style="padding: 4px 12px; font-size: 0.8rem;" onclick="window.showToast('New cycle count scheduled for Zone B', 'success')"><i class='bx bx-plus'></i> Schedule Count</button>
+                    <button class="btn btn-primary" style="padding: 6px 14px; font-size: 0.8rem;" onclick="window.showToast('New cycle count scheduled for Zone B', 'success')"><i class='bx bx-plus'></i> Schedule Count</button>
                 </div>
-                <div style="display: flex; gap: 24px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div style="flex: 1; border: 1px solid var(--border-color); padding: 16px; border-radius: 8px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
                             <span style="font-weight: 600;">Zone A (Racks 1-5)</span>

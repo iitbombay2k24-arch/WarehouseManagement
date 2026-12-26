@@ -7,7 +7,7 @@
         }
     </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Namkeen WMS - Admin Panel</title>
     <meta name="description" content="Warehouse Management System Admin Panel for Namkeen Manufacturing">
     <!-- Modern Google Fonts -->
@@ -20,15 +20,19 @@
     <!-- JsBarcode & QRious for barcode/QR generation -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="index.css?v=20261224a">
 </head>
 <body>
     <div class="app-container">
+        <div id="mobileSidebarBackdrop" class="mobile-sidebar-backdrop" aria-hidden="true"></div>
         <!-- Floating Sidebar Navigation -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <i class='bx bx-package brand-icon'></i>
                 <span class="brand-name">Namkeen WMS</span>
+                <button type="button" id="closeMobileSidebarBtn" class="mobile-drawer-close" aria-label="Close navigation">
+                    <i class='bx bx-x'></i>
+                </button>
             </div>
             
             <nav class="sidebar-nav">
@@ -39,6 +43,13 @@
                             <span class="nav-text">Dashboard</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="#business" class="nav-link" data-target="business">
+                            <i class='bx bx-rupee'></i><span class="nav-text">Business Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item"><a href="#bills" class="nav-link" data-target="bills"><i class='bx bx-receipt'></i><span class="nav-text">Daily Bills</span></a></li>
+                    <li class="nav-item"><a href="#factory" class="nav-link" data-target="factory"><i class='bx bx-factory'></i><span class="nav-text">Factory & Collections</span></a></li>
                     <li class="nav-section">Management</li>
                     <li class="nav-item">
                         <a href="#products" class="nav-link" data-target="products">
@@ -89,12 +100,6 @@
                             <span class="nav-text">Dispatch</span>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a href="#returns" class="nav-link" data-target="returns">
-                            <i class='bx bx-revision'></i>
-                            <span class="nav-text">Returns & Reverse</span>
-                        </a>
-                    </li>
                     <li class="nav-section">Analytics & Admin</li>
                     <li class="nav-item">
                         <a href="#finance" class="nav-link" data-target="finance">
@@ -120,43 +125,6 @@
                             <span class="nav-text">Users & Security</span>
                         </a>
                     </li>
-                    <li class="nav-section">Future Enhancements</li>
-                    <li class="nav-item">
-                        <a href="#integrations" class="nav-link" data-target="integrations">
-                            <i class='bx bx-plug'></i>
-                            <span class="nav-text">Apps & Integrations</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#ai_automation" class="nav-link" data-target="ai_automation">
-                            <i class='bx bx-brain'></i>
-                            <span class="nav-text">AI & Automation</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#logistics" class="nav-link" data-target="logistics">
-                            <i class='bx bx-map-alt'></i>
-                            <span class="nav-text">Logistics</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#intelligence" class="nav-link" data-target="intelligence">
-                            <i class='bx bx-radar'></i>
-                            <span class="nav-text">Intelligence</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#maintenance" class="nav-link" data-target="maintenance">
-                            <i class='bx bx-wrench'></i>
-                            <span class="nav-text">Operations & Maint</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#distributor" class="nav-link" data-target="distributor">
-                            <i class='bx bx-store'></i>
-                            <span class="nav-text">Distributor Portal</span>
-                        </a>
-                    </li>
                     <li class="nav-section">People & Finance</li>
                     <li class="nav-item">
                         <a href="#hr" class="nav-link" data-target="hr">
@@ -177,28 +145,75 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#supplier_scorecard" class="nav-link" data-target="supplier_scorecard">
-                            <i class='bx bx-medal'></i>
-                            <span class="nav-text">Supplier Scorecard</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
                         <a href="#alerts" class="nav-link" data-target="alerts">
                             <i class='bx bx-bell'></i>
                             <span class="nav-text">Alerts Hub</span>
                             <span id="alertNavBadge" class="badge" style="position:static; margin-left:auto;">3</span>
                         </a>
                     </li>
+                    <li class="nav-item nav-enhancements-toggle-item">
+                        <button type="button" id="futureEnhancementsToggleBtn" class="nav-link nav-enhancements-toggle" aria-expanded="false" aria-controls="futureEnhancementsMenu">
+                            <i class='bx bx-layer-plus'></i>
+                            <span class="nav-text">Future Enhancements</span>
+                            <span class="nav-toggle-switch" aria-hidden="true"></span>
+                        </button>
+                        <ul id="futureEnhancementsMenu" class="nav-submenu" hidden>
+                            <li class="nav-item">
+                                <a href="#integrations" class="nav-link" data-target="integrations">
+                                    <i class='bx bx-plug'></i>
+                                    <span class="nav-text">Apps & Integrations</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#ai_automation" class="nav-link" data-target="ai_automation">
+                                    <i class='bx bx-brain'></i>
+                                    <span class="nav-text">AI & Automation</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#logistics" class="nav-link" data-target="logistics">
+                                    <i class='bx bx-map-alt'></i>
+                                    <span class="nav-text">Logistics</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#intelligence" class="nav-link" data-target="intelligence">
+                                    <i class='bx bx-radar'></i>
+                                    <span class="nav-text">Intelligence</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#maintenance" class="nav-link" data-target="maintenance">
+                                    <i class='bx bx-wrench'></i>
+                                    <span class="nav-text">Operations & Maint</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#distributor" class="nav-link" data-target="distributor">
+                                    <i class='bx bx-store'></i>
+                                    <span class="nav-text">Distributor Portal</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                 </ul>
             </nav>
             
             <div class="sidebar-footer">
+                <div class="role-switcher-card" aria-label="Workspace role">
+                    <div class="role-switcher-label">Workspace Role</div>
+                    <div class="role-switcher-pills">
+                        <button type="button" class="role-pill-btn" data-role-btn="Operator" onclick="window.setWorkspaceRole('Operator')">Operator</button>
+                        <button type="button" class="role-pill-btn" data-role-btn="Manager" onclick="window.setWorkspaceRole('Manager')">Manager</button>
+                        <button type="button" class="role-pill-btn active" data-role-btn="Super Admin" onclick="window.setWorkspaceRole('Super Admin')">Admin</button>
+                    </div>
+                </div>
                 <div class="user-info" style="position: relative; width: 100%;">
                     <div style="display: flex; align-items: center; width: 100%;">
                         <img src="https://ui-avatars.com/api/?name=Admin+User&background=3b82f6&color=fff" alt="User Avatar" class="user-avatar">
                         <div class="user-details">
                             <span class="user-name">Admin User</span>
-                            <span class="user-role">Super Admin</span>
+                            <span class="user-role" id="sidebarUserRole">Super Admin</span>
                         </div>
                         <button onclick="window.logoutUser()" class="btn btn-outline" style="margin-left: auto; padding: 6px 10px; font-size: 0.75rem; display: flex; align-items: center; gap: 4px; border: 1px solid var(--danger-color); color: var(--danger-color); background: transparent; border-radius: 6px; cursor: pointer; transition: all 0.2s ease;" title="Logout" onmouseover="this.style.background='var(--danger-color)'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='var(--danger-color)';">
                             <i class='bx bx-log-out'></i>
@@ -211,48 +226,58 @@
         <!-- Main Content Area -->
         <main class="main-content">
             <!-- Glassmorphic Header -->
-            <header class="top-header">
+            <header class="top-header" id="topHeader">
                 <div class="header-left">
                     <button class="toggle-sidebar-btn" id="toggleSidebar" aria-label="Toggle Sidebar">
                         <i class='bx bx-menu'></i>
                     </button>
-                    <div class="search-bar">
+                    <button type="button" class="header-role-pill" id="headerRolePill" onclick="window.cycleWorkspaceRole()" title="Switch Workspace Role">
+                        <i class='bx bx-id-card'></i>
+                        <span id="headerRoleText">Super Admin</span>
+                    </button>
+                    <div class="search-bar" id="headerSearchBar">
                         <i class='bx bx-search'></i>
                         <input type="text" id="globalSearchInput" placeholder="Search SKU, batch, or orders..." onkeyup="window.handleGlobalSearch(event)" onfocus="window.handleGlobalSearch(event)">
                         <!-- Global Search Results Dropdown -->
-                        <div id="globalSearchResults" class="card" style="display: none; position: absolute; top: 56px; left: 0; width: 380px; z-index: 1000; padding: 16px;">
+                        <div id="globalSearchResults" class="card" style="display: none; position: absolute; top: 56px; left: 0; width: min(380px, calc(100vw - 24px)); z-index: 1000; padding: 16px;">
                         </div>
                     </div>
                     <!-- Breadcrumb -->
-                    <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text-muted);margin-left:16px;">
+                    <div class="header-breadcrumb" style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text-muted);margin-left:16px;">
                         <i class='bx bx-home-alt'></i>
                         <i class='bx bx-chevron-right'></i>
                         <span id="breadcrumbRoute" style="color:var(--primary-color);font-weight:700;">Dashboard</span>
                     </div>
                 </div>
                 <div class="header-right">
+                    <button type="button" class="icon-btn" id="launchAuditBtn" aria-label="Live DOM Audit" onclick="window.openLiveAuditHUD && window.openLiveAuditHUD()" title="Open Live DOM Audit">
+                        <i class='bx bx-check-shield'></i>
+                    </button>
+                    <button type="button" class="icon-btn mobile-search-btn" id="mobileSearchToggle" aria-label="Search">
+                        <i class='bx bx-search'></i>
+                    </button>
                     <!-- F66: Dark/Light Mode Toggle -->
                     <button class="icon-btn" aria-label="Toggle theme" onclick="window.toggleTheme()" title="Toggle Dark/Light Mode (Alt+T)">
                         <i class='bx bx-moon'></i>
                     </button>
                     <!-- F78: Keyboard Shortcuts -->
-                    <button class="icon-btn" aria-label="Keyboard shortcuts" onclick="window.showKeyboardShortcuts()" title="Keyboard Shortcuts (?)">
+                    <button class="icon-btn header-desktop-only" aria-label="Keyboard shortcuts" onclick="window.showKeyboardShortcuts()" title="Keyboard Shortcuts (?)">
                         <i class='bx bx-command'></i>
                     </button>
                     <!-- F98: Print Mode -->
-                    <button class="icon-btn" aria-label="Print mode" onclick="window.togglePrintMode()" title="Print Mode">
+                    <button class="icon-btn header-desktop-only" aria-label="Print mode" onclick="window.togglePrintMode()" title="Print Mode">
                         <i class='bx bx-printer'></i>
                     </button>
                     <button class="icon-btn notification-btn" aria-label="Notifications" onclick="window.toggleNotificationsDropdown()">
                         <i class='bx bx-bell'></i>
                         <span class="badge" id="notificationBadge">3</span>
                     </button>
-                    <button class="icon-btn" aria-label="Settings" onclick="window.location.hash='#settings'">
+                    <button class="icon-btn header-desktop-only" aria-label="Settings" onclick="window.location.hash='#settings'">
                         <i class='bx bx-cog'></i>
                     </button>
 
                     <!-- Notifications Dropdown -->
-                    <div id="notificationsDropdown" class="card" style="display: none; position: absolute; top: 76px; right: 24px; width: 340px; z-index: 1000; padding:0; overflow: hidden;">
+                    <div id="notificationsDropdown" class="card" style="display: none; position: absolute; top: 76px; right: 24px; width: min(340px, calc(100vw - 24px)); z-index: 1000; padding:0; overflow: hidden;">
                         <div style="padding: 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.02);">
                             <strong style="font-size: 1rem;">Notifications</strong>
                             <span style="font-size: 0.8rem; color: var(--primary-color); cursor: pointer; font-weight: 600;" onclick="window.clearNotifications()">Mark all read</span>
@@ -279,13 +304,14 @@
             <div class="view-container" id="app-content">
                 <!-- Views will be dynamically loaded here by JS -->
             </div>
+            <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
         </main>
     </div>
 
     <!-- AI Floating Chatbot Widget (Redesigned) -->
-    <div style="position: fixed; bottom: 32px; right: 32px; z-index: 1000;">
+    <div id="aiChatWidget" class="ai-chat-widget">
         <!-- Chatbot Window -->
-        <div id="aiChatWindow" class="card" style="display: none; width: 380px; margin-bottom: 24px; padding: 0; overflow: hidden; flex-direction: column;">
+        <div id="aiChatWindow" class="card ai-chat-window" style="display: none; margin-bottom: 16px; padding: 0; overflow: hidden; flex-direction: column;">
             <div style="background: linear-gradient(135deg, var(--primary-color), var(--info-color)); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <i class='bx bx-bot' style="font-size: 28px; background: rgba(255,255,255,0.2); padding: 8px; border-radius: 12px;"></i>
@@ -316,7 +342,7 @@
         </div>
 
         <!-- Chatbot Floating Button -->
-        <div onclick="const w = document.getElementById('aiChatWindow'); w.style.display = w.style.display === 'none' ? 'flex' : 'none'; if(w.style.display==='flex') window.loadChatHistory();" style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--primary-color), var(--info-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4); cursor: pointer; float: right; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);" onmouseover="this.style.transform='scale(1.1) rotate(5deg)'" onmouseout="this.style.transform='scale(1) rotate(0)'">
+        <div class="ai-chat-fab" onclick="const w = document.getElementById('aiChatWindow'); w.style.display = w.style.display === 'none' ? 'flex' : 'none'; if(w.style.display==='flex') window.loadChatHistory();" aria-label="Toggle Namkeen AI Chat" role="button" tabindex="0">
             <i class='bx bx-message-rounded-dots'></i>
         </div>
     </div>
@@ -405,29 +431,27 @@
     </script>
 
     <!-- Scripts -->
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=20261224a"></script>
     <script src="js/views/dashboard.js"></script>
     <script src="js/views/products.js"></script>
     <script src="js/views/barcode.js"></script>
     <script src="js/views/batch.js"></script>
     <script src="js/views/inventory.js"></script>
     <script src="js/views/purchase.js"></script>
-    <script src="js/views/receiving.js"></script>
+    <script src="js/views/receiving.js?v=20261224a"></script>
     <script src="js/views/production.js"></script>
     <script src="js/views/dispatch.js"></script>
-    <script src="js/views/returns.js"></script>
     <script src="js/views/quality.js"></script>
     <script src="js/views/finance.js"></script>
     <script src="js/views/reports.js"></script>
     <script src="js/views/settings.js"></script>
-    <script src="js/views/integrations.js"></script>
-    <script src="js/views/ai_automation.js"></script>
+    <script src="js/views/integrations.js?v=20261224a"></script>
+    <script src="js/views/ai_automation.js?v=20261224a"></script>
     <script src="js/views/logistics.js"></script>
     <script src="js/views/intelligence.js"></script>
     <script src="js/views/maintenance.js"></script>
     <script src="js/views/distributor.js"></script>
     <script src="js/views/hr.js"></script>
-    <script src="js/views/supplier_scorecard.js"></script>
     <script src="js/views/customers.js"></script>
     <script src="js/views/expenses.js"></script>
     <script src="js/views/alerts.js"></script>
@@ -436,9 +460,16 @@
     <!-- 150 New Features — Parts 1, 2, 3 -->
     <script src="js/views/features_part1.js"></script>
     <script src="js/views/features_part2.js"></script>
-    <script src="js/views/features_part3.js"></script>
+    <script src="js/views/features_part3.js?v=20261224a"></script>
     <script src="js/views/features_part4.js"></script>
     <script src="js/views/features_part5.js"></script>
+    <link rel="stylesheet" href="books.css">
+    <script src="js/views/billing.js"></script>
+    <script src="js/views/books.js?v=20261224a"></script>
+    <link rel="stylesheet" href="factory.css">
+    <script src="factory.js?v=20261224c"></script>
+    <script src="js/workflow_panels.js?v=20261224a"></script>
+    <script src="js/audit_runner.js?v=20261224a" defer></script>
     <script>
     // Feature Launcher FAB — glowing rocket button at bottom-right
     document.addEventListener('DOMContentLoaded', function() {
@@ -446,20 +477,10 @@
             if (document.getElementById('featureLauncherFAB')) return;
             const fab = document.createElement('button');
             fab.id = 'featureLauncherFAB';
+            fab.className = 'feature-launcher-fab';
             fab.title = 'Open Feature Launcher (150+ features)';
+            fab.setAttribute('aria-label', 'Open Feature Launcher');
             fab.innerHTML = '<i class=\'bx bx-rocket\'></i>';
-            fab.style.cssText = `
-                position: fixed; bottom: 90px; right: 24px; z-index: 9990;
-                width: 52px; height: 52px; border-radius: 50%;
-                background: linear-gradient(135deg, #6366f1, #8b5cf6);
-                color: white; border: none; cursor: pointer;
-                font-size: 1.4rem; display: flex; align-items: center; justify-content: center;
-                box-shadow: 0 4px 20px rgba(99,102,241,0.5);
-                animation: fabPulse 2s ease-in-out infinite;
-                transition: transform 0.2s;
-            `;
-            fab.onmouseenter = () => fab.style.transform = 'scale(1.15)';
-            fab.onmouseleave = () => fab.style.transform = 'scale(1)';
             fab.onclick = () => window.showFeatureLauncher && window.showFeatureLauncher();
             document.body.appendChild(fab);
 

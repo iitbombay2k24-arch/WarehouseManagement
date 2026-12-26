@@ -51,10 +51,10 @@ window.refreshCustomers = function() {
     const customers = DataManager.getCustomers();
 
     // KPI Row
-    const totalCredit = customers.reduce((s,c)=>s+c.creditLimit,0);
-    const totalUsed = customers.reduce((s,c)=>s+c.used,0);
-    const total30 = customers.reduce((s,c)=>s+c.outstanding30,0);
-    const total60 = customers.reduce((s,c)=>s+c.outstanding60,0);
+    const totalCredit = customers.reduce((s,c)=>s+Number(c.creditLimit),0);
+    const totalUsed = customers.reduce((s,c)=>s+Number(c.used),0);
+    const total30 = customers.reduce((s,c)=>s+Number(c.outstanding30),0);
+    const total60 = customers.reduce((s,c)=>s+Number(c.outstanding60),0);
     const kpiEl = document.getElementById('custKpiRow');
     if(kpiEl) kpiEl.innerHTML = `
         <div class="card" style="text-align:center;padding:16px;">
@@ -122,7 +122,7 @@ window.refreshCustomers = function() {
         histEl.innerHTML = orders.slice(0,6).map(o => `<tr>
             <td><strong>${o.id}</strong></td>
             <td>${o.customer}</td>
-            <td>₹${Math.floor(Math.random()*50000+20000).toLocaleString('en-IN')}</td>
+            <td data-order-index="${orders.indexOf(o)}">Unposted</td>
             <td><span class="status ${o.statusClass}">${o.status}</span></td>
         </tr>`).join('');
     }

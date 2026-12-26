@@ -48,8 +48,8 @@ window.renderExpenses = function() {
 
 window.refreshExpenses = function() {
     const expenses = DataManager.getExpenses();
-    const total = expenses.reduce((s,e)=>s+e.amount, 0);
-    const totalApproved = expenses.filter(e=>e.status==='Approved').reduce((s,e)=>s+e.amount, 0);
+    const total = expenses.reduce((s,e)=>s+Number(e.amount), 0);
+    const totalApproved = expenses.filter(e=>e.status==='Approved').reduce((s,e)=>s+Number(e.amount), 0);
     const pending = expenses.filter(e=>e.status==='Pending').length;
 
     // KPI
@@ -75,7 +75,7 @@ window.refreshExpenses = function() {
     // Budget chart (F17)
     const budgets = { 'Fuel & Transport': 15000, 'Wages & Labour': 80000, 'Packaging Material': 30000, 'Utilities': 20000, 'Maintenance': 10000 };
     const actuals = {};
-    expenses.forEach(e => { actuals[e.category] = (actuals[e.category]||0) + e.amount; });
+    expenses.forEach(e => { actuals[e.category] = (actuals[e.category]||0) + Number(e.amount); });
     const chartEl = document.getElementById('budgetChart');
     if(chartEl) {
         chartEl.innerHTML = Object.entries(budgets).map(([cat, budget]) => {
@@ -156,7 +156,7 @@ window.addExpensePrompt = function() {
     if(!cat) return;
     const category = categories[parseInt(cat)-1] || cat;
     const desc = prompt('Description:'); if(!desc) return;
-    const amt = parseInt(prompt('Amount (₹):')); if(!amt) return;
+    const amt = Number(prompt('Amount (₹):')); if(!Number.isFinite(amt)||amt<=0) return;
     const id = 'EXP-' + String(DataManager.getExpenses().length+1).padStart(3,'0');
     DataManager.addExpense({ id, date:'Today', category, amount:amt, description:desc, status:'Pending', approver:'' });
     window.showToast(`Expense ₹${amt.toLocaleString('en-IN')} logged — pending approval`, 'info');

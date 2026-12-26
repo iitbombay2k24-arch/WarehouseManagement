@@ -823,12 +823,63 @@ body {
     }
 }
 
+.mobile-nav-toggle {
+    display: none;
+}
+
 @media (max-width: 768px) {
+    .container {
+        padding: 0 16px;
+    }
+    .navbar {
+        position: relative;
+    }
+    .mobile-nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 24px;
+    }
     .navbar .nav-links {
-        display: none; /* Can be turned into hamburger drawer in full JS implementations */
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 16px;
+        right: 16px;
+        flex-direction: column;
+        gap: 4px;
+        background: var(--card-bg);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+        z-index: 999;
+    }
+    .navbar .nav-links.active {
+        display: flex;
+    }
+    .navbar .nav-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 14px;
+        border-radius: 12px;
+    }
+    .navbar .nav-actions .btn-primary {
+        min-height: 44px;
+        padding: 10px 18px;
+    }
+    .navbar .nav-actions .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
     }
     .hero-content h1 {
-        font-size: 42px;
+        font-size: clamp(2rem, 8vw, 2.75rem);
+    }
+    .section-title {
+        font-size: clamp(1.75rem, 6vw, 2.375rem);
     }
     .features-grid {
         grid-template-columns: 1fr;
@@ -847,6 +898,14 @@ body {
     .footer-grid {
         grid-template-columns: 1fr;
         gap: 40px;
+    }
+    .login-modal {
+        width: min(440px, calc(100vw - 24px));
+        padding: 24px;
+    }
+    .login-form input,
+    .login-form .btn {
+        min-height: 46px;
     }
 }
 

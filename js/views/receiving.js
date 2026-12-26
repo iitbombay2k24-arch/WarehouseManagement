@@ -127,7 +127,9 @@ window.refreshReceivingTable = function() {
     let html = '';
     
     grns.forEach(grn => {
-        let actionBtn = grn.status === 'Passed' 
+        let actionBtn = grn.putaway && /^[A-Za-z0-9 _.-]{1,40}$/.test(grn.putaway)
+            ? '<span>Stored · '+grn.putaway+'</span>'
+            : grn.status === 'Passed' 
             ? `<button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.8rem;" onclick="window.autoPutawayGRN('${grn.id}')">Auto Put-away</button>`
             : `<button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.8rem;" disabled>Wait</button>`;
             

@@ -12,7 +12,7 @@ window.renderIntegrations = function() {
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <h1 class="page-title" style="margin: 0;"><i class='bx bx-plug' style="color: var(--primary-color);"></i> Apps & Integrations</h1>
                 <div style="display: flex; gap: 12px;">
-                    <button class="btn btn-outline" onclick="alert('🔑 Active Production API Key:\nwms_live_key_9942a1b8c03e7d\n\nRate Limit: 5,000 req/min')"><i class='bx bx-code-alt'></i> Developer API Keys</button>
+                    <button class="btn btn-outline" onclick="window.showIntegrationAccess()"><i class='bx bx-code-alt'></i> Developer API Keys</button>
                     <button class="btn btn-primary" onclick="window.showToast('Integrations Store marketplace opened', 'info')"><i class='bx bx-store'></i> Integrations Store</button>
                 </div>
             </div>

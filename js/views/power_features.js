@@ -20,11 +20,11 @@ window.updateBreadcrumb = function(route) {
     const labels = {
         dashboard:'Dashboard', products:'Products', barcode:'Barcode', batch:'Batch Management',
         inventory:'Inventory', purchase:'Purchasing', receiving:'Receiving', production:'Production',
-        dispatch:'Dispatch', returns:'Returns & Reverse', quality:'Quality & FSSAI', finance:'Finance',
+        dispatch:'Dispatch', quality:'Quality & FSSAI', finance:'Finance',
         reports:'Reports', settings:'Users & Security', ai_automation:'AI & Automation',
         logistics:'Logistics', intelligence:'Intelligence', maintenance:'Operations & Maint',
         distributor:'Distributor Portal', integrations:'Integrations', hr:'HR & Payroll',
-        supplier_scorecard:'Supplier Scorecard', customers:'Customers', expenses:'Expenses', alerts:'Alerts Hub'
+        customers:'Customers', expenses:'Expenses', alerts:'Alerts Hub'
     };
     el.textContent = labels[route] || route;
 };
@@ -241,7 +241,7 @@ window.createFAB = function() {
     if (document.getElementById('fabContainer')) return;
     const fab = document.createElement('div');
     fab.id = 'fabContainer';
-    fab.style.cssText = 'position:fixed;bottom:32px;right:32px;z-index:9990;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px;';
+    fab.style.cssText = 'position:fixed;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px;';
     fab.innerHTML = `
         <div id="fabMain" onclick="window.toggleFAB()" style="width:56px;height:56px;background:linear-gradient(135deg,var(--primary-color),var(--secondary-color));border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(37,99,235,0.4);transition:transform 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
             <i class='bx bx-plus' id="fabIcon" style="color:white;font-size:1.6rem;transition:transform 0.3s;"></i>
@@ -289,12 +289,18 @@ window.kioskMode = false;
 window.toggleKioskMode = function() {
     window.kioskMode = !window.kioskMode;
     const sidebar = document.getElementById('sidebar');
-    const header = document.querySelector('.topbar');
+    const header = document.querySelector('.top-header');
+    const bottomNav = document.getElementById('mobileBottomNav');
     const fab = document.getElementById('fabContainer');
+    const chat = document.getElementById('aiChatWidget');
+    const rocket = document.getElementById('featureLauncherFAB');
     if (window.kioskMode) {
         if (sidebar) sidebar.style.display = 'none';
         if (header) header.style.display = 'none';
+        if (bottomNav) bottomNav.style.display = 'none';
         if (fab) fab.style.display = 'none';
+        if (chat) chat.style.display = 'none';
+        if (rocket) rocket.style.display = 'none';
         document.querySelector('.main-content').style.marginLeft = '0';
         window.showToast('Kiosk Mode ON — Press F11 for fullscreen. Click again to exit.', 'info');
         // Show exit button
@@ -307,7 +313,10 @@ window.toggleKioskMode = function() {
     } else {
         if (sidebar) sidebar.style.display = '';
         if (header) header.style.display = '';
+        if (bottomNav) bottomNav.style.display = '';
         if (fab) fab.style.display = '';
+        if (chat) chat.style.display = '';
+        if (rocket) rocket.style.display = '';
         document.querySelector('.main-content').style.marginLeft = '';
         const exitBtn = document.getElementById('kioskExitBtn');
         if (exitBtn) exitBtn.remove();

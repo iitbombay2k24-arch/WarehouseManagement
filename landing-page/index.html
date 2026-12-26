@@ -16,15 +16,16 @@
     <nav class="navbar">
         <div class="container nav-container">
             <div class="logo">Yash Namkeen</div>
-            <ul class="nav-links">
-                <li><a href="#products-section">Flavors</a></li>
-                <li><a href="#about-section">About</a></li>
-                <li><a href="#contact-section">Contact</a></li>
+            <ul class="nav-links" id="landingNavLinks">
+                <li><a href="#products-section" onclick="closeLandingNav()">Flavors</a></li>
+                <li><a href="#about-section" onclick="closeLandingNav()">About</a></li>
+                <li><a href="#contact-section" onclick="closeLandingNav()">Contact</a></li>
             </ul>
             <div class="nav-actions">
                 <button class="icon-btn" aria-label="Search"><i class='bx bx-search'></i></button>
                 <button class="icon-btn" aria-label="Cart"><i class='bx bx-shopping-bag'></i></button>
                 <button class="btn btn-primary" onclick="showLoginModal()">Sign In</button>
+                <button type="button" class="icon-btn mobile-nav-toggle" id="landingMobileMenuBtn" aria-label="Open menu" aria-expanded="false" onclick="toggleLandingNav()"><i class='bx bx-menu'></i></button>
             </div>
         </div>
     </nav>
@@ -441,6 +442,25 @@
     </div>
 
     <script>
+        function toggleLandingNav() {
+            const links = document.getElementById('landingNavLinks');
+            const btn = document.getElementById('landingMobileMenuBtn');
+            if (!links || !btn) return;
+            const isOpen = links.classList.toggle('active');
+            btn.setAttribute('aria-expanded', String(isOpen));
+            btn.innerHTML = isOpen ? "<i class='bx bx-x'></i>" : "<i class='bx bx-menu'></i>";
+        }
+
+        function closeLandingNav() {
+            const links = document.getElementById('landingNavLinks');
+            const btn = document.getElementById('landingMobileMenuBtn');
+            if (links) links.classList.remove('active');
+            if (btn) {
+                btn.setAttribute('aria-expanded', 'false');
+                btn.innerHTML = "<i class='bx bx-menu'></i>";
+            }
+        }
+
         function showLoginModal() {
             document.getElementById('loginModalOverlay').classList.add('active');
             document.getElementById('loginUsername').focus();

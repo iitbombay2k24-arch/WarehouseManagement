@@ -11,7 +11,7 @@ function makeModal(id, title, icon, body, minWidth) {
     modal.id = id;
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.75);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
     modal.innerHTML = `
-        <div style="background:var(--bg-card);border-radius:20px;padding:32px;min-width:${minWidth||600}px;max-width:95vw;max-height:90vh;overflow-y:auto;border:1px solid var(--border-color);box-shadow:0 25px 50px rgba(0,0,0,0.3);">
+        <div style="background:var(--bg-card);border-radius:20px;padding:32px;width:min(${minWidth||600}px,95vw);min-width:0;max-width:95vw;max-height:90vh;overflow-y:auto;border:1px solid var(--border-color);box-shadow:0 25px 50px rgba(0,0,0,0.3);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
                 <h2 style="margin:0;font-size:1.2rem;display:flex;align-items:center;gap:10px;"><i class='bx ${icon}' style="color:var(--primary-color);font-size:1.4rem;"></i>${title}</h2>
                 <button onclick="document.getElementById('${id}').remove()" style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--text-muted);font-size:1rem;">✕ Close</button>

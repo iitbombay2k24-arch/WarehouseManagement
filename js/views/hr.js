@@ -32,7 +32,7 @@ window.renderHR = function() {
 
             <!-- F4: Payroll Summary -->
             <div class="card">
-                <h2 class="section-title"><i class='bx bx-rupee'></i> Payroll Summary — August 2026</h2>
+                <h2 class="section-title"><i class='bx bx-rupee'></i> Attendance estimate · all recorded hours</h2>
                 <div id="payrollBody" style="display:flex;flex-direction:column;gap:10px;"></div>
                 <div style="border-top:1px solid var(--border-color);margin-top:12px;padding-top:12px;">
                     <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1rem;">
@@ -117,11 +117,11 @@ window.refreshAttendance = function() {
         let total = 0;
         const html = workers.map(w => {
             const att = records.filter(r => r.worker === w.name);
-            const totalHrs = att.reduce((s, r) => s + (r.hours || 0), 0) + (att.length * 8);
-            const pay = totalHrs * (w.hourlyRate || 150);
+            const totalHrs = att.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+            const pay = totalHrs * (Number(w.hourlyRate) || 0);
             total += pay;
             return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-color);">
-                <div><div style="font-weight:600;">${w.name}</div><div style="font-size:0.75rem;color:var(--text-muted);">${totalHrs}h × ₹${w.hourlyRate||150}/hr</div></div>
+                <div><div style="font-weight:600;">${w.name}</div><div style="font-size:0.75rem;color:var(--text-muted);">${totalHrs}h × ₹${w.hourlyRate||0}/hr</div></div>
                 <div style="font-weight:700;color:var(--secondary-color);">₹${pay.toLocaleString('en-IN')}</div>
             </div>`;
         }).join('');
@@ -174,8 +174,7 @@ window.toggleShift = function(email, currentShift) {
     window.showToast('Shift updated', 'info');
 };
 
-window.processPayroll = function() { window.showToast('Payroll for August 2026 processed & sent to accounts', 'success'); DataManager.logAction('Payroll Processed', 'Monthly payroll processed for August 2026'); };
-window.exportPayroll = function() { window.showToast('Payroll_Aug2026.csv downloaded', 'info'); };
+// Payroll review and workbook export use the posted journal in books.js.
 window.addWorkerHR = function() {
     const name = prompt('Employee Full Name:'); if(!name) return;
     const role = prompt('Role (Operator/Manager/Super Admin):', 'Operator'); if(!role) return;

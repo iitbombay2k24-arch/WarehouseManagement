@@ -19,9 +19,9 @@ window.renderProducts = function() {
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
                     <h2 class="section-title" style="margin:0;">Product Master List</h2>
-                    <div style="display:flex;gap:10px;align-items:center;">
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%;max-width:420px;">
                         <!-- F31: Category Filter -->
-                        <select id="productCategoryFilter" onchange="window.refreshProductsTable()" style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:8px;padding:6px 12px;color:var(--text-main);font-size:0.8rem;">
+                        <select id="productCategoryFilter" onchange="window.refreshProductsTable()" style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:8px;padding:8px 12px;color:var(--text-main);font-size:0.85rem;min-height:44px;">
                             <option value="">All Categories</option>
                             <option value="Bhujia">Bhujia</option>
                             <option value="Mixes">Mixes</option>
@@ -29,7 +29,7 @@ window.renderProducts = function() {
                             <option value="Dal">Dal</option>
                             <option value="Chivda">Chivda</option>
                         </select>
-                        <div class="search-bar" style="width:240px;background:var(--bg-main);">
+                        <div class="search-bar" style="width:min(100%,240px);flex:1;background:var(--bg-main);">
                             <i class='bx bx-search'></i>
                             <input type="text" id="productSearchInput" placeholder="Search SKU or Name..." onkeyup="window.refreshProductsTable()">
                         </div>
@@ -71,7 +71,7 @@ window.renderProducts = function() {
             </div>
 
             <!-- F35: Barcode Preview Panel -->
-            <div id="barcodePreviewPanel" style="display:none;" class="card" style="margin-top:24px;">
+            <div id="barcodePreviewPanel" class="card" style="display:none;margin-top:24px;">
                 <h2 class="section-title"><i class='bx bx-barcode'></i> Barcode Preview (F35)</h2>
                 <div id="barcodePreviewContent" style="text-align:center;padding:20px;"></div>
             </div>

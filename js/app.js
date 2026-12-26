@@ -251,7 +251,12 @@ localStorage.setItem = function(key, value) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: value
-        }).catch(e => console.error("API Sync error for", collection, e));
+         }).then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+        }).catch(e => {
+            console.error("API Sync error for", collection, e);
+            window.showToast?.('Server did not save ' + collection + '. Check before continuing.', 'error');
+        });
     }
 };
 
@@ -274,24 +279,242 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Initialize Data
     DataManager.init();
 
-    // 1. Sidebar Toggle Logic
+    // 1. Responsive Sidebar & Mobile Drawer Logic
     const toggleBtn = document.getElementById('toggleSidebar');
+    const closeMobileSidebarBtn = document.getElementById('closeMobileSidebarBtn');
     const sidebar = document.getElementById('sidebar');
-    
-    toggleBtn.addEventListener('click', () => {
-        const currentWidth = sidebar.style.width;
-        if (currentWidth === '80px') {
-            sidebar.style.width = '260px';
-            document.querySelectorAll('.brand-name, .nav-text, .nav-section, .user-details').forEach(el => {
-                el.style.display = 'block';
-            });
-        } else {
-            sidebar.style.width = '80px';
-            document.querySelectorAll('.brand-name, .nav-text, .nav-section, .user-details').forEach(el => {
-                el.style.display = 'none';
+    const sidebarBackdrop = document.getElementById('mobileSidebarBackdrop');
+    const topHeader = document.getElementById('topHeader');
+    const mobileSearchToggle = document.getElementById('mobileSearchToggle');
+
+    function isMobileViewport() {
+        return window.innerWidth <= 1024;
+    }
+
+    function setMobileDrawerOpen(open) {
+        if (!sidebar) return;
+        sidebar.classList.toggle('mobile-open', open);
+        if (sidebarBackdrop) {
+            sidebarBackdrop.classList.toggle('active', open);
+            sidebarBackdrop.setAttribute('aria-hidden', String(!open));
+        }
+        document.body.classList.toggle('drawer-open', open);
+    }
+
+    if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener('click', () => {
+            if (isMobileViewport()) {
+                setMobileDrawerOpen(!sidebar.classList.contains('mobile-open'));
+                return;
+            }
+            const currentWidth = sidebar.style.width;
+            if (currentWidth === '80px') {
+                sidebar.style.width = '260px';
+                document.querySelectorAll('.brand-name, .nav-text, .nav-section, .user-details, .nav-toggle-switch, .role-switcher-card').forEach(el => {
+                    el.style.display = 'block';
+                });
+            } else {
+                sidebar.style.width = '80px';
+                document.querySelectorAll('.brand-name, .nav-text, .nav-section, .user-details, .nav-toggle-switch, .role-switcher-card').forEach(el => {
+                    el.style.display = 'none';
+                });
+            }
+        });
+    }
+
+    if (closeMobileSidebarBtn) {
+        closeMobileSidebarBtn.addEventListener('click', () => setMobileDrawerOpen(false));
+    }
+    if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => setMobileDrawerOpen(false));
+    }
+
+    window.addEventListener('resize', () => {
+        if (!isMobileViewport()) {
+            setMobileDrawerOpen(false);
+        } else if (sidebar && sidebar.style.width === '80px') {
+            sidebar.style.width = '';
+            document.querySelectorAll('.brand-name, .nav-text, .nav-section, .user-details, .nav-toggle-switch, .role-switcher-card').forEach(el => {
+                el.style.display = '';
             });
         }
     });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar && sidebar.classList.contains('mobile-open')) {
+            setMobileDrawerOpen(false);
+        }
+    });
+
+    if (mobileSearchToggle && topHeader) {
+        mobileSearchToggle.addEventListener('click', () => {
+            const isOpen = topHeader.classList.toggle('mobile-search-open');
+            if (isOpen) {
+                setTimeout(() => document.getElementById('globalSearchInput')?.focus(), 50);
+            }
+        });
+    }
+
+    // Role-Adaptive Mobile Workspace
+    const ROLE_PRESETS = {
+        'Operator': {
+            tabs: [
+                { route: 'dashboard', icon: 'bx-grid-alt', label: 'Home' },
+                { route: 'barcode', icon: 'bx-barcode-reader', label: 'Scan' },
+                { route: 'receiving', icon: 'bx-log-in-circle', label: 'Receive' },
+                { route: 'dispatch', icon: 'bx-log-out-circle', label: 'Dispatch' }
+            ],
+            focusRoutes: new Set(['dashboard', 'barcode', 'receiving', 'inventory', 'production', 'dispatch', 'alerts']),
+            quickActions: [
+                { route: 'barcode', icon: 'bx-barcode-reader', label: 'Scan Barcode', tone: 'primary' },
+                { route: 'receiving', icon: 'bx-log-in-circle', label: 'Receive GRN', tone: 'success' },
+                { route: 'inventory', icon: 'bx-store-alt', label: 'Check Stock', tone: 'info' },
+                { route: 'dispatch', icon: 'bx-log-out-circle', label: 'Dispatch Order', tone: 'warning' }
+            ]
+        },
+        'Manager': {
+            tabs: [
+                { route: 'dashboard', icon: 'bx-grid-alt', label: 'Home' },
+                { route: 'inventory', icon: 'bx-store-alt', label: 'Stock' },
+                { route: 'dispatch', icon: 'bx-log-out-circle', label: 'Orders' },
+                { route: 'alerts', icon: 'bx-bell', label: 'Alerts' }
+            ],
+            focusRoutes: new Set(['dashboard', 'inventory', 'purchase', 'receiving', 'dispatch', 'quality', 'reports', 'alerts']),
+            quickActions: [
+                { route: 'inventory', icon: 'bx-store-alt', label: 'Live Stock', tone: 'primary' },
+                { route: 'purchase', icon: 'bx-cart', label: 'Purchase Orders', tone: 'info' },
+                { route: 'quality', icon: 'bx-check-shield', label: 'Quality & FSSAI', tone: 'success' },
+                { route: 'alerts', icon: 'bx-bell', label: 'Alerts Hub', tone: 'warning' }
+            ]
+        },
+        'Super Admin': {
+            tabs: [
+                { route: 'dashboard', icon: 'bx-grid-alt', label: 'Home' },
+                { route: 'products', icon: 'bx-box', label: 'Products' },
+                { route: 'inventory', icon: 'bx-store-alt', label: 'Stock' },
+                { route: 'finance', icon: 'bx-rupee', label: 'Finance' }
+            ],
+            focusRoutes: new Set(['dashboard', 'products', 'inventory', 'finance', 'reports', 'settings', 'bills', 'business']),
+            quickActions: [
+                { route: 'products', icon: 'bx-box', label: 'Products', tone: 'primary' },
+                { route: 'bills', icon: 'bx-receipt', label: 'Daily Bills', tone: 'success' },
+                { route: 'business', icon: 'bx-rupee', label: 'Business Reports', tone: 'info' },
+                { route: 'settings', icon: 'bx-user-circle', label: 'Users & Security', tone: 'warning' }
+            ]
+        }
+    };
+
+    window.getWorkspaceRole = function() {
+        const saved = localStorage.getItem('wmsRoleMode');
+        return ROLE_PRESETS[saved] ? saved : 'Super Admin';
+    };
+
+    window.getRolePreset = function() {
+        return ROLE_PRESETS[window.getWorkspaceRole()] || ROLE_PRESETS['Super Admin'];
+    };
+
+    window.renderMobileBottomNav = function(activeRoute) {
+        const bottomNav = document.getElementById('mobileBottomNav');
+        if (!bottomNav) return;
+        const current = activeRoute || window.location.hash.replace('#', '') || 'dashboard';
+        const preset = window.getRolePreset();
+        const tabsHtml = preset.tabs.map(tab => {
+            const isActive = current === tab.route;
+            return `<a href="#${tab.route}" class="mobile-nav-item ${isActive ? 'active' : ''}" data-mobile-route="${tab.route}">
+                <i class='bx ${tab.icon}'></i>
+                <span>${tab.label}</span>
+            </a>`;
+        }).join('');
+        bottomNav.innerHTML = `${tabsHtml}<button type="button" class="mobile-nav-item" id="mobileMoreNavBtn" aria-label="Open all modules">
+            <i class='bx bx-menu'></i>
+            <span>More</span>
+        </button>`;
+        const moreBtn = document.getElementById('mobileMoreNavBtn');
+        if (moreBtn) {
+            moreBtn.addEventListener('click', () => setMobileDrawerOpen(true));
+        }
+    };
+
+    function applyWorkspaceRoleUI(role) {
+        const preset = ROLE_PRESETS[role] || ROLE_PRESETS['Super Admin'];
+        document.body.dataset.workspaceRole = role;
+
+        const sidebarRole = document.getElementById('sidebarUserRole');
+        const headerRoleText = document.getElementById('headerRoleText');
+        if (sidebarRole) sidebarRole.textContent = role;
+        if (headerRoleText) headerRoleText.textContent = role === 'Super Admin' ? 'Admin' : role;
+
+        document.querySelectorAll('[data-role-btn]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.roleBtn === role);
+        });
+
+        document.querySelectorAll('.sidebar .nav-link[data-target]').forEach(link => {
+            link.classList.toggle('role-priority', preset.focusRoutes.has(link.dataset.target));
+        });
+
+        window.renderMobileBottomNav();
+    }
+
+    window.setWorkspaceRole = function(role) {
+        if (!ROLE_PRESETS[role]) return;
+        originalSetItem.call(localStorage, 'wmsRoleMode', role);
+        applyWorkspaceRoleUI(role);
+        const currentRoute = window.location.hash.replace('#', '') || 'dashboard';
+        if (currentRoute === 'dashboard' && typeof window.renderDashboardQuickActions === 'function') {
+            window.renderDashboardQuickActions();
+        }
+        window.showToast(`Switched to ${role} layout`, 'success');
+    };
+
+    window.cycleWorkspaceRole = function() {
+        const order = ['Operator', 'Manager', 'Super Admin'];
+        const current = window.getWorkspaceRole();
+        const next = order[(order.indexOf(current) + 1) % order.length];
+        window.setWorkspaceRole(next);
+    };
+
+    applyWorkspaceRoleUI(window.getWorkspaceRole());
+
+    // Future Enhancements Toggle Logic
+    const FUTURE_ENHANCEMENT_ROUTES = new Set([
+        'integrations',
+        'ai_automation',
+        'logistics',
+        'intelligence',
+        'maintenance',
+        'distributor'
+    ]);
+    const enhancementsToggleBtn = document.getElementById('futureEnhancementsToggleBtn');
+    const enhancementsMenu = document.getElementById('futureEnhancementsMenu');
+
+    function setFutureEnhancementsOpen(open, scrollIntoView = false) {
+        if (!enhancementsToggleBtn || !enhancementsMenu) return;
+        enhancementsToggleBtn.classList.toggle('is-open', open);
+        enhancementsToggleBtn.setAttribute('aria-expanded', String(open));
+        enhancementsMenu.hidden = !open;
+        originalSetItem.call(localStorage, 'futureEnhancementsEnabled', String(open));
+        if (open && scrollIntoView) {
+            enhancementsMenu.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    if (enhancementsToggleBtn && enhancementsMenu) {
+        const savedOpen = localStorage.getItem('futureEnhancementsEnabled') === 'true';
+        setFutureEnhancementsOpen(savedOpen);
+
+        enhancementsToggleBtn.addEventListener('click', () => {
+            const nextOpen = enhancementsMenu.hidden;
+            setFutureEnhancementsOpen(nextOpen, nextOpen);
+            window.showToast(
+                nextOpen ? 'Future Enhancements started' : 'Future Enhancements closed',
+                nextOpen ? 'success' : 'info'
+            );
+            const currentRoute = window.location.hash.replace('#', '') || 'dashboard';
+            if (!nextOpen && FUTURE_ENHANCEMENT_ROUTES.has(currentRoute)) {
+                window.location.hash = '#dashboard';
+            }
+        });
+    }
 
     // 2. Simple Routing System
     const contentDiv = document.getElementById('app-content');
@@ -300,6 +523,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Register routes
     const routes = {
         'dashboard': window.renderDashboard,
+        'business': window.renderBusiness,
+        'bills': window.renderBills,
+        'factory': window.renderFactory,
         'products': window.renderProducts,
         'barcode': window.renderBarcode,
         'batch': window.renderBatch,
@@ -307,7 +533,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         'receiving': window.renderReceiving,
         'production': window.renderProduction,
         'dispatch': window.renderDispatch,
-        'returns': window.renderReturns,
         'reports': window.renderReports,
         'settings': window.renderSettings,
         'ai_automation': window.renderAiAutomation,
@@ -321,7 +546,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         'integrations': window.renderIntegrations,
         // New modules
         'hr': window.renderHR,
-        'supplier_scorecard': window.renderSupplierScorecard,
         'customers': window.renderCustomers,
         'expenses': window.renderExpenses,
         'alerts': window.renderAlerts,
@@ -332,11 +556,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                           </div>`
     };
 
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (isMobileViewport()) setMobileDrawerOpen(false);
+        });
+    });
+
     function loadRoute(target) {
+        if (FUTURE_ENHANCEMENT_ROUTES.has(target)) {
+            setFutureEnhancementsOpen(true);
+        }
+
+        if (isMobileViewport()) setMobileDrawerOpen(false);
+        if (topHeader) topHeader.classList.remove('mobile-search-open');
+
         // Update active class on nav
         navLinks.forEach(link => link.classList.remove('active'));
         const activeLink = document.querySelector(`.nav-link[data-target="${target}"]`);
         if (activeLink) activeLink.classList.add('active');
+        window.renderMobileBottomNav(target);
 
         // F76: Update breadcrumb
         if (typeof window.updateBreadcrumb === 'function') window.updateBreadcrumb(target);
@@ -356,10 +594,21 @@ document.addEventListener('DOMContentLoaded', async () => {
             const renderFunc = routes[target] || routes['default'];
             if (typeof renderFunc === 'function') {
                 contentDiv.innerHTML = renderFunc();
+
+                // Ensure any bare table inside views scrolls safely on mobile
+                contentDiv.querySelectorAll('table').forEach((table, ti) => {
+                    if (table.closest('#books,#factory,.table-container,.bk-scroll')) return;
+                    const wrap = document.createElement('div');
+                    wrap.className = 'table-container';
+                    table.parentNode.insertBefore(wrap, table);
+                    wrap.appendChild(table);
+                    void ti;
+                });
                 
                 // F80: Auto-add column sort to all tables
                 setTimeout(() => {
                     contentDiv.querySelectorAll('table').forEach((table, ti) => {
+                        if (table.closest('#books,#factory')) return;
                         const id = table.id || `wms-table-${ti}`;
                         table.id = id;
                         table.querySelectorAll('thead th').forEach((th, ci) => {

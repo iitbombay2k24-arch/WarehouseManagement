@@ -1,0 +1,31 @@
+body[data-staff]{margin:auto;max-width:1050px;padding:14px;background:#f3f7f7;color:#163132;font:16px system-ui}
+#factory{font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#factory *{box-sizing:border-box}
+#factory nav,#factory .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#factory .row{justify-content:space-between}
+#factory .grid,#factory .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;align-items:end;margin:12px 0}
+#factory :is(section,form,.stats>div){background:var(--bg-card,#fff);border:1px solid #98bfb85c;border-radius:12px;padding:16px;margin:12px 0}
+#factory h2,#factory h3,#factory p{margin:4px 0 10px}
+#factory .stats strong{display:block;font-size:1.2rem}
+#factory :is(input,button,select){font:inherit;color:inherit;padding:9px 12px;border:1px solid #95b0ad;background:var(--bg-card,#fff);border-radius:8px;min-height:44px;max-width:100%}
+#factory :is(input:not([type=checkbox]),select){width:100%;display:block}
+#factory input[type=hidden]{display:none}
+#factory button{cursor:pointer;margin:3px}
+#factory .primary{background:#11655a;color:white;border-color:#11655a}
+#factory .check{display:flex;align-items:center;gap:10px;border-bottom:1px solid #9aafa94d}
+#factory input[type=checkbox]{width:20px;flex-shrink:0}
+#factory .fc-item{padding:14px 0;border-top:1px solid #96ada8}
+#factory #fc-msg:not(:empty){background:#fff3cd;color:#614800;padding:10px;border-radius:8px}
+#factory dialog{margin:auto;width:min(90vw,540px)}
+#factory video{width:100%}
+#factory a{color:var(--primary-color,#07594d)}
+#factory textarea{display:block;width:100%;padding:12px}
+#factory[aria-busy=true]{pointer-events:none;opacity:.7}
+#print-cartons{display:none}
+@media print{
+ body:has(#print-cartons)>:not(#print-cartons){display:none!important}
+ body:has(#print-cartons){height:auto!important;overflow:visible!important;margin:0;padding:0;background:white}
+ #print-cartons{display:block;color:black;text-align:center;font:11pt/1.35 Arial}
+ #print-cartons article{break-after:page;break-inside:avoid;padding:2mm;overflow-wrap:anywhere}
+ #print-cartons svg{display:block;margin:auto;max-width:100%;height:auto}
+}

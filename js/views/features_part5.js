@@ -13,7 +13,7 @@ function m(id, title, icon, body, minW) {
     const el = document.createElement('div');
     el.id = id;
     el.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.80);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-    el.innerHTML = `<div style="background:var(--bg-card);border-radius:20px;padding:28px;min-width:${minW||580}px;max-width:97vw;max-height:92vh;overflow-y:auto;border:1px solid var(--border-color);box-shadow:0 30px 60px rgba(0,0,0,0.30);">
+    el.innerHTML = `<div style="background:var(--bg-card);border-radius:20px;padding:28px;width:min(${minW||580}px,97vw);min-width:0;max-width:97vw;max-height:92vh;overflow-y:auto;border:1px solid var(--border-color);box-shadow:0 30px 60px rgba(0,0,0,0.30);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border-color);">
             <h2 style="margin:0;font-size:1.1rem;display:flex;align-items:center;gap:9px;font-weight:700;"><i class='bx ${icon}' style="color:var(--primary-color);font-size:1.35rem;"></i>${title}</h2>
             <button onclick="document.getElementById('${id}').remove()" style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:8px;padding:5px 11px;cursor:pointer;color:var(--text-muted);font-size:0.9rem;">✕</button>
@@ -826,7 +826,7 @@ window.showNPSTracker = function() {
             <div style="text-align:center;padding:20px;background:var(--primary-light);border-radius:16px;">
                 <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:6px;">Net Promoter Score</div>
                 <div style="font-size:4rem;font-weight:900;color:${nps>=50?'var(--success-color)':nps>=0?'var(--warning-color)':'var(--danger-color)'};">${nps}</div>
-                <div style="font-size:0.82rem;color:${nps>=50?'var(--success-color)':nps>=0?'var(--warning-color)':'var(--danger-color)'};">${nps>=50?'Excellent':'nps>=0?Good':'Needs Improvement'}</div>
+                <div style="font-size:0.82rem;color:${nps>=50?'var(--success-color)':nps>=0?'var(--warning-color)':'var(--danger-color)'};">${nps>=50?'Excellent':nps>=0?'Good':'Needs Improvement'}</div>
                 <div style="display:flex;gap:12px;justify-content:center;margin-top:14px;font-size:0.78rem;">
                     <div style="text-align:center;"><div style="font-weight:700;color:var(--success-color);">${promoters}</div><div style="color:var(--text-muted);">Promoters</div></div>
                     <div style="text-align:center;"><div style="font-weight:700;color:var(--warning-color);">${passives}</div><div style="color:var(--text-muted);">Passives</div></div>

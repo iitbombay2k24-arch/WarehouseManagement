@@ -44,7 +44,7 @@ window.renderAiAutomation = function() {
                 <div class="card" style="display: flex; flex-direction: column;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                         <h2 class="section-title" style="margin: 0;">Digital Twin: Real-Time Warehouse Simulation <span style="background: var(--primary-light); color: var(--primary-color); padding: 2px 6px; border-radius: 10px; font-size: 0.65rem;">LIVE</span></h2>
-                        <button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.8rem;" onclick="alert('🎮 WebGL 3D Simulation View:\nNavigating Zone A & B in interactive 3D canvas...')"><i class='bx bx-cube'></i> Enter 3D View</button>
+                        <button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.8rem;" onclick="window.showWarehouseModel()"><i class='bx bx-cube'></i> Enter 3D View</button>
                     </div>
                     <!-- Digital Twin Mock -->
                     <div style="flex: 1; min-height: 250px; background: var(--bg-card); border-radius: 8px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color);">
